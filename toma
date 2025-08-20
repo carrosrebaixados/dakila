@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árvore de Skills RPG Dakila</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50, #1a2530);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+            font-size: 2.8em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #ccc;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+        
+        .description {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .control-btn.active {
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+        }
+        
+        .tree-container {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+        
+        .skill-tree {
+            display: flex;
+            gap: 25px;
+            min-width: max-content;
+            padding: 20px;
+        }
+        
+        .level {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-width: 250px;
+        }
+        
+        .level-title {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.3em;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 10px;
+        }
+        
+        .skill-card {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            border-radius: 10px;
+            padding: 20px;
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .skill-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.1) 100%);
+            pointer-events: none;
+        }
+        
+        .skill-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .skill-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 1.2em;
+        }
+        
+        .skill-desc {
+            font-size: 0.95em;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .requirements {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-top: 10px;
+            font-style: italic;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            width: 100%;
+        }
+        
+        .connections {
+            position: absolute;
+            top: 50%;
+            right: -25px;
+            transform: translateY(-50%);
+            color: #3498db;
+            font-size: 1.5em;
+            text-shadow: 0 0 5px rgba(52, 152, 219, 0.7);
+            z-index: 2;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            border-top: 1px solid #34495e;
+        }
+        
+        @media (max-width: 768px) {
+            .skill-tree {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .level {
+                width: 100%;
+                align-items: center;
+            }
+            
+            .connections {
+                display: none;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+        
+        /* Animações */
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(255, 204, 0, 0.7); }
+            50% { box-shadow: 0 0 20px rgba(255, 204, 0, 0.9); }
+            100% { box-shadow: 0 0 5px rgba(255, 204, 0, 0.7); }
+        }
+        
+        .skill-card:hover {
+            animation: glow 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌳 ÁRVORE DE SKILLS DAKILA</h1>
+            <div class="subtitle">Sistema de Evolução de Habilidades RPG</div>
+            <p class="description">Explore a árvore de habilidades do universo Dakila. Cada skill desbloqueia novas possibilidades e poderes extraordinários. Clique nas habilidades para ver detalhes.</p>
+            
+            <div class="controls">
+                <button class="control-btn active" data-level="all">
+                    <i class="fas fa-globe"></i> Todas as Habilidades
+                </button>
+                <button class="control-btn" data-level="1">
+                    <i class="fas fa-seedling"></i> Nível 1
+                </button>
+                <button class="control-btn" data-level="2">
+                    <i class="fas fa-leaf"></i> Nível 2
+                </button>
+                <button class="control-btn" data-level="3">
+                    <i class="fas fa-tree"></i> Nível 3
+                </button>
+                <button class="control-btn" data-level="4">
+                    <i class="fas fa-mountain"></i> Nível 4
+                </button>
+                <button class="control-btn" data-level="5">
+                    <i class="fas fa-crown"></i> Nível 5
+                </button>
+            </div>
+        </div>
+        
+        <div class="tree-container">
+            <div class="skill-tree">
+                <!-- Nível 1 -->
+                <div class="level" data-level="1">
+                    <div class="level-title">Nível 1 – Fundamentos</div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🔮</div>
+                        <div class="skill-name">Ver Auras</div>
+                        <div class="skill-desc">Percepção energética básica</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🌀</div>
+                        <div class="skill-name">Limpeza de Chakra</div>
+                        <div class="skill-desc">Alinhamento dos centros de energia</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">✨</div>
+                        <div class="skill-name">Fazer o Corpo Brilhar</div>
+                        <div class="skill-desc">Controle inicial da bioluminescência</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🍽️</div>
+                        <div class="skill-name">Entortar Colheres</div>
+                        <div class="skill-desc">Manipulação leve da matéria</div>
+                    </div>
+                </div>
+                
+                <div class="connections">➡️</div>
+                
+                <!-- Nível 2 -->
+                <div class="level" data-level="2">
+                    <div class="level-title">Nível 2 – Expansão</div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🧠</div>
+                        <div class="skill-name">Telepatia</div>
+                        <div class="skill-desc">Comunicação mental</div>
+                        <div class="requirements">Requer: Ver Auras</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🕊️</div>
+                        <div class="skill-name">Clarividência</div>
+                        <div class="skill-desc">Ver além do presente</div>
+                        <div class="requirements">Requer: Limpeza de Chakra</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">💨</div>
+                        <div class="skill-name">Teleporte</div>
+                        <div class="skill-desc">Salto espacial curto</div>
+                        <div class="requirements">Requer: Fazer o Corpo Brilhar</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🎶</div>
+                        <div class="skill-name">Estourar Pratos</div>
+                        <div class="skill-desc">Vibração sonora/matéria</div>
+                        <div class="requirements">Requer: Entortar Colheres</div>
+                    </div>
+                </div>
+                
+                <div class="connections">➡️</div>
+                
+                <!-- Nível 3 -->
+                <div class="level" data-level="3">
+                    <div class="level-title">Nível 3 – Maestria Intermediária</div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">☁️</div>
+                        <div class="skill-name">Nuvem do Goku</div>
+                        <div class="skill-desc">Transporte aéreo dimensional</div>
+                        <div class="requirements">Requer: Teleporte</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🌀</div>
+                        <div class="skill-name">Moonwalk Dimensional</div>
+                        <div class="skill-desc">Locomoção em planos paralelos</div>
+                        <div class="requirements">Requer: Nuvem do Goku</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🪄</div>
+                        <div class="skill-name">Telecinese</div>
+                        <div class="skill-desc">Mover objetos com a mente</div>
+                        <div class="requirements">Requer: Estourar Pratos + Entortar Colheres</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">💫</div>
+                        <div class="skill-name">Multiplicar Carne</div>
+                        <div class="skill-desc">Criar duplicatas físicas</div>
+                        <div class="requirements">Requer: Fazer o Corpo Brilhar + Limpeza de Chakra</div>
+                    </div>
+                </div>
+                
+                <div class="connections">➡️</div>
+                
+                <!-- Nível 4 -->
+                <div class="level" data-level="4">
+                    <div class="level-title">Nível 4 – Poderes Avançados</div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🧪</div>
+                        <div class="skill-name">Multiplicar BDMS</div>
+                        <div class="skill-desc">Replicar bancos de dados/memórias</div>
+                        <div class="requirements">Requer: Multiplicar Carne</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">⚖️</div>
+                        <div class="skill-name">Gravidade 5x</div>
+                        <div class="skill-desc">Alterar força gravitacional</div>
+                        <div class="requirements">Requer: Telecinese</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🔮</div>
+                        <div class="skill-name">Plasmar Coisas</div>
+                        <div class="skill-desc">Materializar objetos pela mente</div>
+                        <div class="requirements">Requer: Clarividência + Telecinese</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🌙</div>
+                        <div class="skill-name">Purificar Putas</div>
+                        <div class="skill-desc">Transmutação vibracional do ser</div>
+                        <div class="requirements">Requer: Limpeza de Chakra + Telepatia</div>
+                    </div>
+                </div>
+                
+                <div class="connections">➡️</div>
+                
+                <!-- Nível 5 -->
+                <div class="level" data-level="5">
+                    <div class="level-title">Nível 5 – Ascensão</div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🟡</div>
+                        <div class="skill-name">Transformar Objetos em Ouro</div>
+                        <div class="skill-desc">Alquimia suprema</div>
+                        <div class="requirements">Requer: Plasmar Coisas + Gravidade 5x</div>
+                    </div>
+                    
+                    <div class="skill-card">
+                        <div class="skill-icon">🛡️</div>
+                        <div class="skill-name">Imortalidade</div>
+                        <div class="skill-desc">Transcendência corporal</div>
+                        <div class="requirements">Requer: Purificar Putas + Multiplicar BDMS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Árvore de Skills RPG Dakila - Site Interativo</p>
+            <p>Use os botões para filtrar por nível ou explore livremente todas as habilidades</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const controlButtons = document.querySelectorAll('.control-btn');
+            const levels = document.querySelectorAll('.level');
+            
+            // Função para filtrar os níveis
+            function filterLevels(level) {
+                levels.forEach(l => {
+                    if (level === 'all') {
+                        l.style.display = 'flex';
+                    } else {
+                        if (l.getAttribute('data-level') === level) {
+                            l.style.display = 'flex';
+                        } else {
+                            l.style.display = 'none';
+                        }
+                    }
+                });
+                
+                // Atualizar botões ativos
+                controlButtons.forEach(btn => {
+                    if (btn.getAttribute('data-level') === level) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Event listeners para os botões de controle
+            controlButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const level = button.getAttribute('data-level');
+                    filterLevels(level);
+                });
+            });
+            
+            // Adicionar interatividade às cartas de skill
+            const skillCards = document.querySelectorAll('.skill-card');
+            
+            skillCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const skillName = card.querySelector('.skill-name').textContent;
+                    const skillDesc = card.querySelector('.skill-desc').textContent;
+                    
+                    alert(`Habilidade: ${skillName}\nDescrição: ${skillDesc}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
